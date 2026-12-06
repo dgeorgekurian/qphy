@@ -37,16 +37,20 @@ jobs:
       - name: Update Home index
         run: |
           python docs/source/update_home.py
-
+          
       - name: Prepare Wiki files
         run: |
           mkdir -p docs/build/wiki
 
-          # Copy all manually maintained Wiki pages
+          # Copy manually maintained Wiki pages
           cp -R docs/wiki/. docs/build/wiki/
 
-          # Copy generated module documentation
-          cp docs/build/markdown/api.md docs/build/wiki/API-Reference.md
+          # Copy generated module documentation, excluding index.md
+          for file in docs/build/markdown/*.md; do
+            if [ "$(basename "$file")" != "index.md" ]; then
+              cp "$file" docs/build/wiki/
+            fi
+          done
 
       - name: Publish to GitHub Wiki
         uses: spenserblack/actions-wiki@v0.3.0
