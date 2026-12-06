@@ -46,8 +46,7 @@ def neumann(rho, base=None):
     Examples
     --------
     >>> rho = np.diag([0.5, 0.5])
-    >>> neumann(rho, base=2)
-    1.0
+    >>> qphy.entropy.neumann(rho, base=2)
     """
 
     rho = np.asarray(rho)
@@ -92,8 +91,7 @@ def shannon(x, base=None):
     Examples
     --------
     >>> x = np.array([0.5, 0.5])
-    >>> shannon(x, base=2)
-    1.0
+    >>> qphy.entropy.shannon(x, base=2)
     """
 
     x = np.asarray(x)

@@ -47,7 +47,7 @@ def q2p_phase(N, alpha=0, beta=0, optr=False):
 
     alpha, beta : float or sequence of float, optional
         Quasiperiodic boundary phases associated with the position and momentum
-        representations, respectively (0 ≤ alpha, beta ≤ 1). For 2D systems,
+        representations, respectively (0 ≤ alpha, beta < 1). For 2D systems,
         pass a length-2 sequence or a scalar (which broadcasts to both axes).
 
     optr : bool, optional
@@ -112,7 +112,7 @@ def p2q_phase(N, alpha=0, beta=0, optr=False):
 
     alpha, beta : float or sequence of float, optional
         Quasiperiodic boundary phases associated with the position and momentum
-        representations, respectively (0 ≤ alpha, beta ≤ 1). For 2D systems,
+        representations, respectively (0 ≤ alpha, beta < 1). For 2D systems,
         pass a length-2 sequence or a scalar (which broadcasts to both axes).
 
     optr : bool, optional
@@ -151,7 +151,7 @@ def q2p(x, alpha=0, beta=0, optr=False, pre=None, post=None):
 
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position and momentum
-        representations, respectively (0 ≤ alpha, beta ≤ 1). For 2D systems,
+        representations, respectively (0 ≤ alpha, beta < 1). For 2D systems,
         pass a length-2 sequence or a scalar (which broadcasts to both axes).
 
     optr : bool, optional
@@ -186,15 +186,20 @@ def q2p(x, alpha=0, beta=0, optr=False, pre=None, post=None):
 
     where U is the position-to-momentum transformation matrix.
 
+    Examples
+    --------
     Basis transformation for 1D system state:
+
     >>> psi_p = q2p(psi_q, alpha=0.2, beta=0.1)
 
     Basis transformation for a bipartite state:
+
     >>> psi_p = q2p(psi_q, alpha=[0.2,0.3], beta=[0.1,0.5])
 
     Pre-compute phases and evolve psi0 (faster for algorithm which involves 
     multiple function calls):
-    >>> pre, post = q2p_phase(N=[100], alpha=0.3, beta=0.1)
+
+    >>> pre, post = q2p_phase(N=100, alpha=0.3, beta=0.1)
     >>> psi_p = q2p(psi_q, pre=pre, post=post)
     """
 
@@ -229,7 +234,7 @@ def p2q(x, alpha=0, beta=0, optr=False, pre=None, post=None):
 
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position and momentum
-        representations, respectively (0 ≤ alpha, beta ≤ 1). For 2D systems,
+        representations, respectively (0 ≤ alpha, beta < 1). For 2D systems,
         pass a length-2 sequence or a scalar (which broadcasts to both axes).
 
     optr : bool, optional
@@ -266,14 +271,17 @@ def p2q(x, alpha=0, beta=0, optr=False, pre=None, post=None):
     Examples
     --------
     Basis transformation for 1D system state:
+
     >>> psi_q = p2q(psi_p, alpha=0.2, beta=0.1)
 
     Basis transformation for a bipartite state:
+
     >>> psi_q = p2q(psi_p, alpha=[0.2,0.3], beta=[0.1,0.5])
 
     Pre-compute phases and evolve psi0 (faster for algorithm which involves 
     multiple function calls):
-    >>> pre, post = p2q_phase(N=[100], alpha=0.3, beta=0.1)
+    
+    >>> pre, post = p2q_phase(N=100, alpha=0.3, beta=0.1)
     >>> psi_q = p2q(psi_p, pre=pre, post=post)
     """
 

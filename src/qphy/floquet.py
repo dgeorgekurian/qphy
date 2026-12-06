@@ -37,7 +37,7 @@ def kickedmap_optr(N, V, f, K=1, T=1, alpha=0, beta=0, Q=1, P=1, qBasis=True, ki
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position
         and momentum representations, respectively.
-        0 ≤ alpha, beta ≤ 1
+        0 ≤ alpha, beta < 1
 
     Q, P : float, optional
         Maximum position and momentum coordinates on torus. Minimum
@@ -88,7 +88,7 @@ def kickedmap_optr(N, V, f, K=1, T=1, alpha=0, beta=0, Q=1, P=1, qBasis=True, ki
 
 
 def kickedmap_evolve(psi0, Uq, Up, dt=1, alpha=0, beta=0, phase=None, kickAfterFree=True):
-    """
+    r"""
     Evolve a quantum state under repeated applications of a kicked map.
 
     Parameters
@@ -98,12 +98,10 @@ def kickedmap_evolve(psi0, Uq, Up, dt=1, alpha=0, beta=0, phase=None, kickAfterF
         array represents a bipartite state.
 
     Uq : ndarray of shape (N, N)
-        Floquet operator or diagonal propagator associated with
-        the position-basis evolution.
+        Diagonal elements of kick evolution operator in position basis
 
     Up : ndarray of shape (N, N)
-        Floquet operator or diagonal propagator associated with
-        the momentum-basis evolution.
+        Diagonal elements of free evolution operator in momentum basis
 
     dt : int, optional
         Number of evolution steps. Positive values correspond to
@@ -112,7 +110,7 @@ def kickedmap_evolve(psi0, Uq, Up, dt=1, alpha=0, beta=0, phase=None, kickAfterF
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position
         and momentum representations, respectively.
-        0 ≤ alpha, beta ≤ 1
+        0 ≤ alpha, beta < 1
 
     phase : sequence of ndarray or None, optional
         Precomputed transformation phases used for changing between
@@ -141,16 +139,20 @@ def kickedmap_evolve(psi0, Uq, Up, dt=1, alpha=0, beta=0, phase=None, kickAfterF
 
     Examples
     --------
-    Evolve an initial state psi0 for 10 steps forward:
-    >>> psi = kickedmap_evolve(psi0, Uq, Up, dt=10, alpha=0.3, beta=0.1)
+    Evolve an initial state psi0 for 10 steps:
 
-    Pre-compute basis transformation phases and evolve psi0 (faster
-    for algorithm which involves multiple function calls):
-    >>> phase = [*q2p_phase(N = [100], alpha=0.3, beta=0.1), 
-                *p2q_phase(N = [100], alpha=0.3, beta=0.1)]
+    >>> psi = kickedmap_evolve(psi0, Uq, Up, dt=10,
+    ...                        alpha=0.3, beta=0.1)
+
+    Precompute the transformation phases and reuse them:
+    
+    >>> phase = [
+    ...     \*q2p_phase(N=100, alpha=0.3, beta=0.1),
+    ...     \*p2q_phase(N=100, alpha=0.3, beta=0.1)
+    ... ]
+    >>> psi = psi0.copy()
     >>> for _ in range(10):
-    >>>     psi = kickedmap_evolve(psi, Uq, Up, phase=phase)
-    >>>     ...
+    ...     psi = kickedmap_evolve(psi, Uq, Up, phase=phase)
     """
 
     dt = int(dt)

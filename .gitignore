@@ -37,3 +37,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Sphinx documentation
+docs/build/
+docs/source/_build/

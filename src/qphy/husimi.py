@@ -19,7 +19,7 @@ __all__ = ["husimi"]
 
 def husimi(psi, psiH=None, alpha=0, beta=0, qBasis=True, useSparse=True,
                sparseThreshold=1e-3, sample=1, q_idx=None, p_idx=None):
-    """
+    r"""
     Compute the Husimi distribution of a quantum state.
 
     Parameters
@@ -28,19 +28,18 @@ def husimi(psi, psiH=None, alpha=0, beta=0, qBasis=True, useSparse=True,
         Quantum state vector or density matrix.
 
     psiH : ndarray or scipy.sparse matrix, optional
-        Fiducial (coherent) state or precomputed set of translated 
-        fiducial states to be used as kernel for husimi function.
-
+        Fiducial (coherent) state or precomputed set of translated
+        fiducial states used as kernels for the Husimi distribution.
         Supported representations include:
+
         - ndarray of shape (N,): a single fiducial state.
         - ndarray of shape (Ns_p, Ns_q, N): dense translated fiducial states.
-        - Sparse matrix of shape (Ns_p * Ns_q, N): sparse translated
-        fiducial states.
+        - Sparse matrix of shape (Ns_p * Ns_q, N): sparse translated fiducial states.
 
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position
-        and momentum representations, respectively.
-        0 ≤ alpha, beta ≤ 1
+        and momentum representations, respectively. Both are
+        dimensionless and lie in the interval [0, 1).
 
     qBasis : bool, optional
         If True, interpret the input state in the position basis.
@@ -61,8 +60,7 @@ def husimi(psi, psiH=None, alpha=0, beta=0, qBasis=True, useSparse=True,
     q_idx, p_idx : array_like, optional
         Explicit position and momentum grid indices at which to
         evaluate the Husimi distribution. If supplied, these determine
-        the corresponding phase-space sampling. This options overrides
-        sample parameter.
+        the phase-space sampling and override sample.
 
     Returns
     -------
@@ -75,16 +73,16 @@ def husimi(psi, psiH=None, alpha=0, beta=0, qBasis=True, useSparse=True,
 
     Notes
     -----
-    For a pure state |ψ⟩, the Husimi distribution is constructed from
-    the squared overlaps with translated fiducial states |p,q⟩:
+    For a pure state ```|ψ⟩```, the Husimi distribution is constructed from
+    the squared overlaps with translated fiducial states ```|p,q⟩```:
 
-        H(p, q) = |⟨p,q|ψ⟩|².
+        ```H(p, q) = |⟨p,q|ψ⟩|²```
 
     For a density matrix ρ, the corresponding expression is:
 
-        H(p, q) = ⟨p,q|ρ|p,q⟩.
+        ```H(p, q) = ⟨p,q|ρ|p,q⟩```
 
-    The output convention is Hpq[p_idx, q_idx].
+    The output convention is Hpq[p_index, q_index]
 
     Precomputed fiducial states are checked for compatible dimensions.
     Their compatibility with alpha, beta, qBasis, and the requested
@@ -95,19 +93,22 @@ def husimi(psi, psiH=None, alpha=0, beta=0, qBasis=True, useSparse=True,
 
     Examples
     --------
-    Compute husimi of psi:
+    Compute the Husimi distribution of psi:
+
     >>> Hpq, psiH = husimi(psi, alpha=0.2, beta=0.1)
 
-    Re-use the pre-computed fiducial states for faster execution in
-    further function calls:
+    Reuse the precomputed fiducial states in subsequent calculations:
+
     >>> Hpq, _ = husimi(psi, psiH=psiH, alpha=0.2, beta=0.1)
 
-    Restrict husimi computation to a downsampled phase-space grid:
+    Restrict the calculation to a downsampled phase-space grid:
+
     >>> Hpq, _ = husimi(psi, alpha=0.2, beta=0.1, sample=5)
 
-    Restrict husimi computation to a specific (downsampled) grid:
-    >>> Hpq, _ = husimi(psi, alpha=0.2, beta=0.1, 
-                q_idx=np.arange(0, N, 5), p_idx=np.arange(0, N, 3))
+    Evaluate the Husimi distribution on explicitly specified grids:
+    
+    >>> Hpq, _ = husimi(psi, alpha=0.2, beta=0.1,
+    ...     q_idx=np.arange(0, N, 5), p_idx=np.arange(0, N, 3))
     """
 
     psi = np.asarray(psi, dtype=complex)

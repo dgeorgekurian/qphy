@@ -1,0 +1,45 @@
+name: Generate and publish Wiki
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-wiki
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install qphy and documentation dependencies
+        run: |
+          python -m pip install -e ".[docs]"
+
+      - name: Generate Markdown documentation
+        run: |
+          sphinx-build -b markdown docs/source docs/build/markdown
+
+      - name: Prepare Wiki files
+        run: |
+          mkdir -p docs/build/wiki
+          cp docs/wiki/Home.md docs/build/wiki/Home.md
+          cp docs/build/markdown/api.md docs/build/wiki/API-Reference.md
+
+      - name: Publish to GitHub Wiki
+        uses: spenserblack/actions-wiki@v0.3.0
+        with:
+          path: docs/build/wiki

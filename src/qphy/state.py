@@ -24,7 +24,7 @@ def coherent(N, alpha=0, beta=0, qBasis=True, dn=0, dm=0, dtype=np.complex128, g
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position
         and momentum representations, respectively.
-        0 ≤ alpha, beta ≤ 1
+        0 ≤ alpha, beta < 1
 
     qBasis : bool, optional
         If True, return the state in the position basis.
@@ -136,9 +136,11 @@ def haar(N, rng=None, seed=None):
     Examples
     --------
     Generate reproducible haar state with specified seed:
+
     >>> psi = haar(N, seed=123)
 
     Generate reproducible haar state with global random number generator:
+    
     >>> rng = np.random.default_rng(seed=42)
     >>> psi = haar(N, rng=rng)
     """
