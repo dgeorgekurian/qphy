@@ -24,8 +24,7 @@ import qphy
 
 N = 64
 psi = qphy.state.haar(N, seed=1)
-Hpq, psiH = qphy.husimi.husimi(psi, alpha=0.1, beta=0.2)     # rows = p, columns = q
-Hpq2, _ = qphy.husimi.husimi(psi, psiH=psiH, alpha=0.1, beta=0.2)  # reuse fiducial states
+Hpq = qphy.husimi.husimi(psi, alpha=0.1, beta=0.2)     # rows = p, columns = q
 
 V = lambda q, K: -K * np.cos(2*np.pi*q) / (4*np.pi**2)
 f = lambda p: p**2 / 2
@@ -65,7 +64,7 @@ MIT
 - [ ] Plotting functionality? (would require matplotlib as optional library)
 - [ ] Replace boolean parameter "qBasis" with enumerated parameter "basis" to determine basis (q or p)
 - [ ] Time evolution of kicked maps from midway between kicks. Or more generically from an arbitrary time in between kicks.
-- [ ] Separate out coherent state preparation from husimi() and keep husimi() output clean with Hpq
+- [x] Separate out coherent state preparation from husimi() and keep husimi() output clean with Hpq
 - [ ] Standardize arbitrary global phase in coherent() output so that different function calls give same result
 - [ ] Add functions to generate q, p eigenstates
 - [ ] Add sparse matrix options in tq_matrix(), tp_matrix()

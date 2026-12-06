@@ -38,8 +38,8 @@ def test_husimi_sparse_state_density(qBasis):
     N, a, b = 10, 0.2, 0.3
     psi =qphy.state.haar(N, seed=1)
     kw = dict(alpha=a, beta=b, qBasis=qBasis)
-    Hs, _ =qphy.husimi.husimi(psi, sparseThreshold=0, **kw)
-    Hr, _ =qphy.husimi.husimi(np.outer(psi, psi.conj()), **kw)
+    Hs =qphy.husimi.husimi(psi, **kw)
+    Hr =qphy.husimi.husimi(np.outer(psi, psi.conj()), **kw)
     assert np.allclose(Hs, Hr, atol=1e-5)
 
 
