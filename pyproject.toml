@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "qphy"
 version = "0.1.0"
-description = "Numerical tools for simulating quantum dynamics on toral phase space: q/p transforms, translations, Husimi function, kicked Floquet evolution, entropies."
+description = "Numerical tools for simulating quantum dynamics on a finite dimensional toral phase space."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["numpy>=1.22", "scipy>=1.8"]
 license = "MIT"
 authors = [{ name = "Deepu George Kurian", email = "deepugeorgekurian@gmail.com" }]
-keywords = ["quantum", "quantum mechanics", "quantum chaos", "toral phase space", "Husimi", "Floquet", "kicked map"]
+keywords = ["quantum", "quantum mechanics", "quantum chaos", "toral phase space", "husimi", "floquet", "kicked map", "quantum maps", "physics"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Intended Audience :: Science/Research",

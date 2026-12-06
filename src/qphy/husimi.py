@@ -1,60 +1,115 @@
-"""Husimi function on toral phase space."""
+"""
+Compute Husimi distributions of quantum states on finite-dimensional phase space.
+
+Supports pure states and density matrices, with dense or sparse
+representations of translated fiducial (coherent) states.
+"""
+
 import warnings
 
 import numpy as np
 import scipy.sparse
 
 from .state import coherent
-from .translate import qTranslate, pTranslate
+from .translate import qtranslate, ptranslate
 
 __all__ = ["husimi"]
 
 
+
 def husimi(psi, psiH=None, alpha=0, beta=0, qBasis=True, useSparse=True,
                sparseThreshold=1e-3, sample=1, q_idx=None, p_idx=None):
-    """Husimi function ``|<psiH(q,p)|psi>|^2`` (or ``<psiH|rho|psiH>``) on the phase-space grid.
+    """
+    Compute the Husimi distribution of a quantum state.
 
     Parameters
     ----------
-    psi : array_like
-        State vector, shape (N,), or density matrix, shape (N,N), in the basis given by ``qBasis``.
-    psiH : ndarray or scipy sparse, optional
-        Fiducial information. One of:
+    psi : ndarray of shape (N,) or (N, N)
+        Quantum state vector or density matrix.
 
-        * single fiducial state, shape (N,)
-        * dense translated states, shape (Ns_p, Ns_q, N)
-        * sparse translated states, shape (Ns_p*Ns_q, N)
+    psiH : ndarray or scipy.sparse matrix, optional
+        Fiducial (coherent) state or precomputed set of translated 
+        fiducial states to be used as kernel for husimi function.
 
-        Pre-computed translated states (returned by a previous call) are reused
-        as-is, so they must match the current ``alpha``, ``beta``, ``qBasis``,
-        ``sample`` / ``q_idx`` / ``p_idx``; only the shape is checked. An
-        incompatible shape triggers a warning and recomputation.
-    alpha, beta : float
-        Quasi-periodicity angles in p and q.
-    qBasis : bool
-        Whether ``psi`` is in the q basis (``True``) or p basis (``False``).
-    useSparse : bool
-        Truncate the fiducial state to entries with ``|psiH| > sparseThreshold``
-        and use sparse matrices (forced on for N > 300).
-    sparseThreshold : float
-        Cut-off for ``useSparse``. Larger = faster but less accurate.
-    sample : int
-        Evaluate every ``sample``-th phase-space point (ignored if ``q_idx`` / ``p_idx`` given).
-    q_idx, p_idx : array_like of int, optional
-        Explicit q / p grid indices to evaluate.
+        Supported representations include:
+        - ndarray of shape (N,): a single fiducial state.
+        - ndarray of shape (Ns_p, Ns_q, N): dense translated fiducial states.
+        - Sparse matrix of shape (Ns_p * Ns_q, N): sparse translated
+        fiducial states.
+
+    alpha, beta : float, optional
+        Quasiperiodic boundary phases associated with the position
+        and momentum representations, respectively.
+        0 ≤ alpha, beta ≤ 1
+
+    qBasis : bool, optional
+        If True, interpret the input state in the position basis.
+        Otherwise, interpret it in the momentum basis.
+
+    useSparse : bool, optional
+        If True, use sparse representations for the translated
+        fiducial states where appropriate.
+
+    sparseThreshold : float, optional
+        Threshold used to discard sufficiently small components when
+        constructing sparse fiducial states.
+
+    sample : int, optional
+        Sampling stride for the phase-space grid. A value of 1 uses
+        the full grid.
+
+    q_idx, p_idx : array_like, optional
+        Explicit position and momentum grid indices at which to
+        evaluate the Husimi distribution. If supplied, these determine
+        the corresponding phase-space sampling. This options overrides
+        sample parameter.
 
     Returns
     -------
     Hpq : ndarray of shape (Ns_p, Ns_q)
-        Husimi values; rows index p, columns index q.
-    psiH : ndarray or scipy sparse matrix
-        Translated fiducial states, reusable in later calls with the same grid.
+        Husimi distribution, with momentum indices along rows and
+        position indices along columns.
+
+    psiH : ndarray or scipy.sparse matrix
+        Translated fiducial states used in the calculation.
 
     Notes
     -----
-    Translated states are stored in single precision (complex64) to save memory,
-    so results are accurate to ~1e-6 relative.
+    For a pure state |ψ⟩, the Husimi distribution is constructed from
+    the squared overlaps with translated fiducial states |p,q⟩:
+
+        H(p, q) = |⟨p,q|ψ⟩|².
+
+    For a density matrix ρ, the corresponding expression is:
+
+        H(p, q) = ⟨p,q|ρ|p,q⟩.
+
+    The output convention is Hpq[p_idx, q_idx].
+
+    Precomputed fiducial states are checked for compatible dimensions.
+    Their compatibility with alpha, beta, qBasis, and the requested
+    sampling grid cannot be inferred from their shape alone.
+
+    For sufficiently large N, sparse representations may be selected
+    automatically.
+
+    Examples
+    --------
+    Compute husimi of psi:
+    >>> Hpq, psiH = husimi(psi, alpha=0.2, beta=0.1)
+
+    Re-use the pre-computed fiducial states for faster execution in
+    further function calls:
+    >>> Hpq, _ = husimi(psi, psiH=psiH, alpha=0.2, beta=0.1)
+
+    Restrict husimi computation to a downsampled phase-space grid:
+    >>> Hpq, _ = husimi(psi, alpha=0.2, beta=0.1, sample=5)
+
+    Restrict husimi computation to a specific (downsampled) grid:
+    >>> Hpq, _ = husimi(psi, alpha=0.2, beta=0.1, 
+                q_idx=np.arange(0, N, 5), p_idx=np.arange(0, N, 3))
     """
+
     psi = np.asarray(psi, dtype=complex)
 
     if psi.ndim == 1:
@@ -131,9 +186,9 @@ def husimi(psi, psiH=None, alpha=0, beta=0, qBasis=True, useSparse=True,
         else:
             psiH = np.empty((Ns_p, Ns_q, N), dtype=dtype)
             for j, n in enumerate(q_idx):
-                Tq_psiH = qTranslate(psiH0, beta, r=int(n), qBasis=qBasis)
+                Tq_psiH = qtranslate(psiH0, beta, r=int(n), qBasis=qBasis)
                 for i, m in enumerate(p_idx):
-                    psiH[i, j] = pTranslate(Tq_psiH, alpha, r=int(m), qBasis=qBasis)
+                    psiH[i, j] = ptranslate(Tq_psiH, alpha, r=int(m), qBasis=qBasis)
 
     # --- Husimi function -----------------------------------------------------
     if useSparse:

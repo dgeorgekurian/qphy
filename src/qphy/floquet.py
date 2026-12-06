@@ -1,43 +1,76 @@
-"""Kicked-map Floquet operator and time evolution on toral phase space."""
+"""
+Construct and evolve quantum Floquet operators for kicked maps.
+
+Provides functions for constructing the Floquet operator of a
+kicked quantum map and evolving quantum states under its dynamics.
+"""
+
 import numpy as np
 
-from .transform import q2pTransform, p2qTransform, q2pPhase, p2qPhase
+from .transform import q2p, p2q, q2p_phase, p2q_phase
 
-__all__ = ["KickedMapOptr", "evolveKickedMap"]
+__all__ = ["kickedmap_optr", "kickedmap_evolve"]
 
 
-def KickedMapOptr(N, V, f, K=1, T=1, alpha=0, beta=0, Q=1, P=1, qBasis=True, kickAfterFree=True):
-    """Floquet operator of a kicked map, as an (N, N) matrix.
 
-    ``U = exp(-2j*pi*N*T*V(q,K)) . exp(-2j*pi*N*T*f(p))`` (kick after free evolution)
-    or the reverse order, with the free part diagonal in p and the kick diagonal in q.
+def kickedmap_optr(N, V, f, K=1, T=1, alpha=0, beta=0, Q=1, P=1, qBasis=True, kickAfterFree=True):
+    """
+    Construct the Floquet operator of a kicked quantum map.
 
     Parameters
     ----------
     N : int
         Hilbert-space dimension.
+
     V : callable
-        Potential, ``V(q, K)``; depends on q and the kick strength only.
+        Position-dependent potential function V(q, K).
+
     f : callable
-        Kinetic energy, ``f(p)``; depends on p only.
-    K : float
-        Kick strength passed to ``V``.
-    T : float
-        Time between kicks (scales the effective Planck constant).
-    alpha, beta : float
-        Quasi-periodicity angles in p and q.
-    Q, P : float
-        Phase-space extents (q in [0, Q), p in [0, P)).
-    qBasis : bool
-        Return ``U`` in the q basis (``True``) or p basis (``False``).
-    kickAfterFree : bool
-        ``True``: kick acts after the free evolution; ``False``: before it.
+        Momentum-dependent kinetic energy function f(p).
+
+    K : float, optional
+        Kick strength.
+
+    T : float, optional
+        Time interval between successive kicks.
+
+    alpha, beta : float, optional
+        Quasiperiodic boundary phases associated with the position
+        and momentum representations, respectively.
+        0 ≤ alpha, beta ≤ 1
+
+    Q, P : float, optional
+        Maximum position and momentum coordinates on torus. Minimum
+        coordinate value is assumed to be 0.
+
+    qBasis : bool, optional
+        If True, return the Floquet operator in the position basis.
+        Otherwise, return it in the momentum basis.
+
+    kickAfterFree : bool, optional
+        If True, apply the kick after free evolution.
+        If False, apply the kick before free evolution.
 
     Returns
     -------
     ndarray of shape (N, N)
-        Unitary Floquet matrix.
+        Floquet operator in the selected basis.
+
+    Notes
+    -----
+    The Floquet operator is constructed from the diagonal kick and
+    free-evolution operators.
+
+    The kick operator is diagonal in the position basis, whereas
+    the free-evolution operator is diagonal in the momentum basis.
+
+    The order of the two operations is determined by kickAfterFree.
+
+    Examples
+    --------
+    >>> Uq = kickedmap_optr(N, V, f, K=1, T=1, qBasis=True)
     """
+
     n = np.linspace(0, 1, N, endpoint=False)    # index divided by N
     q = ((alpha / N + n) % 1) * Q               # position eigenvalues
     p = ((beta / N + n) % 1) * P                # momentum eigenvalues
@@ -47,54 +80,92 @@ def KickedMapOptr(N, V, f, K=1, T=1, alpha=0, beta=0, Q=1, P=1, qBasis=True, kic
 
     # diag(a) @ M == a[:, None] * M   and   M @ diag(a) == M * a[None, :]  (avoids O(N^3) products)
     if qBasis:
-        Free = p2qTransform(np.diag(Up), alpha, beta, optr=True)
+        Free = p2q(np.diag(Up), alpha, beta, optr=True)
         return Uq[:, None] * Free if kickAfterFree else Free * Uq[None, :]
-    Kick = q2pTransform(np.diag(Uq), alpha, beta, optr=True)
+    Kick = q2p(np.diag(Uq), alpha, beta, optr=True)
     return Kick * Up[None, :] if kickAfterFree else Up[:, None] * Kick
 
 
-def evolveKickedMap(psi0, Uq, Up, dt=1, alpha=0, beta=0, phase=None, kickAfterFree=True):
-    """Evolve a state ``dt`` kicks forward (``dt > 0``) or backward (``dt < 0``).
 
-    Input and output states are in the q basis.
+def kickedmap_evolve(psi0, Uq, Up, dt=1, alpha=0, beta=0, phase=None, kickAfterFree=True):
+    """
+    Evolve a quantum state under repeated applications of a kicked map.
 
     Parameters
     ----------
-    psi0 : ndarray
-        Initial state, shape (N,) or (N1,N2).
-    Uq : ndarray
-        Diagonal of the kick propagator in the q basis (same shape as ``psi0``).
-    Up : ndarray
-        Diagonal of the free propagator in the p basis (same shape as ``psi0``).
-    dt : int
-        Number of periods; negative evolves backward (uses the inverse map).
-    alpha, beta : float or length-2 sequence
-        Quasi-periodicity angles (only used when ``phase`` is ``None``).
-    phase : list, optional
-        Pre-computed ``[q2p_pre, q2p_post, p2q_pre, p2q_post]`` from
-        :func:`q2pPhase` / :func:`p2qPhase` (for speed in long runs).
-    kickAfterFree : bool
-        Whether the stroboscopic map is "kick after free" (``True``) or
-        "free after kick" (``False``).
+    psi0 : ndarray of shape (N,) or (N, N)
+        Initial quantum state in the position basis. A two-dimensional
+        array represents a bipartite state.
+
+    Uq : ndarray of shape (N, N)
+        Floquet operator or diagonal propagator associated with
+        the position-basis evolution.
+
+    Up : ndarray of shape (N, N)
+        Floquet operator or diagonal propagator associated with
+        the momentum-basis evolution.
+
+    dt : int, optional
+        Number of evolution steps. Positive values correspond to
+        forward evolution and negative values to backward evolution.
+
+    alpha, beta : float, optional
+        Quasiperiodic boundary phases associated with the position
+        and momentum representations, respectively.
+        0 ≤ alpha, beta ≤ 1
+
+    phase : sequence of ndarray or None, optional
+        Precomputed transformation phases used for changing between
+        position and momentum representations. The expected order is
+        [q2p_pre, q2p_post, p2q_pre, p2q_post]. Use functions,
+        q2p_phase and p2q_phase to compute these.
+
+    kickAfterFree : bool, optional
+        Determines the order of free evolution and kick application.
 
     Returns
     -------
     ndarray
-        Evolved state, same shape as ``psi0``.
+        Evolved quantum state. The output has the same shape as psi0.
+
+    Notes
+    -----
+    The evolution is performed in the position representation,
+    using momentum-space evolution where required.
+
+    For bipartite states, the evolution acts on the corresponding
+    subsystem representation while preserving the array dimensions.
+
+    Precomputed transformation phases can be supplied through phase
+    to avoid repeatedly evaluating them.
+
+    Examples
+    --------
+    Evolve an initial state psi0 for 10 steps forward:
+    >>> psi = kickedmap_evolve(psi0, Uq, Up, dt=10, alpha=0.3, beta=0.1)
+
+    Pre-compute basis transformation phases and evolve psi0 (faster
+    for algorithm which involves multiple function calls):
+    >>> phase = [*q2p_phase(N = [100], alpha=0.3, beta=0.1), 
+                *p2q_phase(N = [100], alpha=0.3, beta=0.1)]
+    >>> for _ in range(10):
+    >>>     psi = kickedmap_evolve(psi, Uq, Up, phase=phase)
+    >>>     ...
     """
+
     dt = int(dt)
     psi = np.asarray(psi0)
 
     if phase is None:
         phase = [None] * 4
-        phase[0], phase[1] = q2pPhase(Uq.shape, alpha=alpha, beta=beta)
-        phase[2], phase[3] = p2qPhase(Uq.shape, alpha=alpha, beta=beta)
+        phase[0], phase[1] = q2p_phase(Uq.shape, alpha=alpha, beta=beta)
+        phase[2], phase[3] = p2q_phase(Uq.shape, alpha=alpha, beta=beta)
 
     def to_p(s):
-        return q2pTransform(s, pre=phase[0], post=phase[1])
+        return q2p(s, pre=phase[0], post=phase[1])
 
     def to_q(s):
-        return p2qTransform(s, pre=phase[2], post=phase[3])
+        return p2q(s, pre=phase[2], post=phase[3])
 
     for _ in range(abs(dt)):
         if dt > 0:        
