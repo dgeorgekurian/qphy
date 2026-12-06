@@ -58,13 +58,9 @@ def kickedmap_optr(N, V, f, K=1, T=1, alpha=0, beta=0, Q=1, P=1, qBasis=True, ki
 
     Notes
     -----
-    The Floquet operator is constructed from the diagonal kick and
-    free-evolution operators.
-
-    The kick operator is diagonal in the position basis, whereas
-    the free-evolution operator is diagonal in the momentum basis.
-
-    The order of the two operations is determined by kickAfterFree.
+    - The floquet operator is constructed from the diagonal kick and free-evolution operators.
+    - The kick operator is diagonal in the position basis, whereas the free-evolution operator is diagonal in the momentum basis.
+    - The order of the two operations is determined by kickAfterFree.
 
     Examples
     --------
@@ -128,14 +124,9 @@ def kickedmap_evolve(psi0, Uq, Up, dt=1, alpha=0, beta=0, phase=None, kickAfterF
 
     Notes
     -----
-    The evolution is performed in the position representation,
-    using momentum-space evolution where required.
-
-    For bipartite states, the evolution acts on the corresponding
-    subsystem representation while preserving the array dimensions.
-
-    Precomputed transformation phases can be supplied through phase
-    to avoid repeatedly evaluating them.
+    - The evolution is performed in the position representation, using momentum-space evolution where required.
+    - For bipartite states, the evolution acts on the corresponding subsystem representation while preserving the array dimensions.
+    - Precomputed transformation phases can be supplied through phase to avoid repeatedly evaluating them.
 
     Examples
     --------

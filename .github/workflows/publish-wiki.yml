@@ -1,3 +1,4 @@
+
 name: Generate and publish Wiki
 
 on:
@@ -33,10 +34,18 @@ jobs:
         run: |
           sphinx-build -b markdown docs/source docs/build/markdown
 
+      - name: Update Home index
+        run: |
+          python docs/source/update_home.py
+
       - name: Prepare Wiki files
         run: |
           mkdir -p docs/build/wiki
-          cp docs/wiki/Home.md docs/build/wiki/Home.md
+
+          # Copy all manually maintained Wiki pages
+          cp -R docs/wiki/. docs/build/wiki/
+
+          # Copy generated module documentation
           cp docs/build/markdown/api.md docs/build/wiki/API-Reference.md
 
       - name: Publish to GitHub Wiki

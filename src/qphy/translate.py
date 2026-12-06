@@ -65,12 +65,8 @@ def tq_matrix(N, beta=0, r=1, qBasis=True, dtype=np.complex128):
 
     Notes
     -----
-    The operator translates position indices by r, including the
-    appropriate boundary phase when the translated index wraps
-    around the finite grid.
-
-    Negative values of r correspond to translations in the
-    opposite direction.
+    - The operator translates position indices by r, including the appropriate boundary phase when the translated index wraps around the finite grid.
+    - Negative values of r correspond to translations in the opposite direction.
 
     Examples
     --------
@@ -113,12 +109,8 @@ def tp_matrix(N, alpha=0, r=1, qBasis=True, dtype=np.complex128):
 
     Notes
     -----
-    The operator translates momentum indices by r, including the
-    appropriate boundary phase when the translated index wraps
-    around the finite grid.
-
-    Negative values of r correspond to translations in the
-    opposite direction.
+    - The operator translates momentum indices by r, including the appropriate boundary phase when the translated index wraps around the finite grid.
+    - Negative values of r correspond to translations in the opposite direction.
 
     Examples
     --------
@@ -161,11 +153,8 @@ def qtranslate(x, beta=0, r=1, qBasis=True, dtype=np.complex128):
 
     Notes
     -----
-    This function applies the position-translation operator Tq
-    directly to the input array.
-
-    Negative values of r correspond to translations in the
-    opposite direction.
+    - This function applies the position-translation operator Tq directly to the input array.
+    - Negative values of r correspond to translations in the opposite direction.
 
     Examples
     --------
@@ -220,11 +209,8 @@ def ptranslate(x, alpha=0, r=1, qBasis=True, dtype=np.complex128):
 
     Notes
     -----
-    This function applies the momentum-translation operator Tp
-    directly to the input array.
-
-    Negative values of r correspond to translations in the
-    opposite direction.
+    - This function applies the momentum-translation operator Tp directly to the input array.
+    - Negative values of r correspond to translations in the opposite direction.
 
     Examples
     --------

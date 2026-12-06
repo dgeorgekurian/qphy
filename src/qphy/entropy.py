@@ -34,14 +34,9 @@ def neumann(rho, base=None):
 
     Notes
     -----
-    The input density matrix is symmetrized before diagonalization to
-    suppress small numerical deviations from Hermiticity.
-
-    Eigenvalues are clipped to the interval [0, 1], and values below
-    a numerical threshold are discarded.
-
-    The density matrix is assumed to be normalized, positive
-    semidefinite, and square.
+    - The input density matrix is symmetrized before diagonalization to suppress small numerical deviations from hermiticity.
+    - Eigenvalues are clipped to the interval [0, 1], and values below a numerical threshold are discarded.
+    - The density matrix is assumed to be normalized, positive semidefinite and square.
 
     Examples
     --------
@@ -82,11 +77,8 @@ def shannon(x, base=None):
 
     Notes
     -----
-    Values less than or equal to the numerical threshold are discarded
-    before evaluating the entropy.
-
-    The input is assumed to contain non-negative, normalized
-    probabilities. Normalization is not performed internally.
+    - Values less than or equal to the numerical threshold are discarded before evaluating the entropy.
+    - The input is assumed to contain non-negative, normalized probabilities. Normalization is not performed internally.
 
     Examples
     --------

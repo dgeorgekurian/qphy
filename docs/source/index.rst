@@ -4,6 +4,11 @@ qphy
 Numerical tools for simulating quantum dynamics on finite-dimensional phase space.
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 1
 
-   api
+   floquet
+   husimi
+   entropy
+   state
+   transform
+   translate
