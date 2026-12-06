@@ -17,5 +17,6 @@ napoleon_numpy_docstring = True
 
 markdown_flavor = "github"
 markdown_anchor_signatures = True
+markdown_http_base = "https://github.com/dgeorgekurian/qphy/wiki/"
 
 exclude_patterns = ["_build", "build"]
