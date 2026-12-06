@@ -25,23 +25,22 @@ def test_translation_functions_match_matrices():
     N, a, b = 8, 0.2, 0.35
     x = cplx(N); rho = np.outer(x, x.conj())
     for r in (-3, 0, 3, 11):
-        assert np.allclose(qphy.qtranslate(x, b, r),qphy.tq_matrix(N, b, r) @ x)
-        assert np.allclose(qphy.ptranslate(x, a, r),qphy.tp_matrix(N, a, r) @ x)
-        Tq =qphy.tq_matrix(N, b, r)
+        assert np.allclose(qphy.qtranslate(x, b, r),qphy.translate.tq_matrix(N, b, r) @ x)
+        assert np.allclose(qphy.ptranslate(x, a, r),qphy.translate.tp_matrix(N, a, r) @ x)
+        Tq =qphy.translate.tq_matrix(N, b, r)
         assert np.allclose(qphy.qtranslate(rho, b, r), Tq @ rho @ Tq.conj().T)
-        Tp =qphy.tp_matrix(N, a, r, qBasis=False)
+        Tp =qphy.translate.tp_matrix(N, a, r, qBasis=False)
         assert np.allclose(qphy.ptranslate(rho, a, r, qBasis=False), Tp @ rho @ Tp.conj().T)
 
 
 @pytest.mark.parametrize("qBasis", [True, False])
-def test_husimi_sparse_dense_state_density(qBasis):
+def test_husimi_sparse_state_density(qBasis):
     N, a, b = 10, 0.2, 0.3
     psi =qphy.state.haar(N, seed=1)
     kw = dict(alpha=a, beta=b, qBasis=qBasis)
-    Hs, _ =qphy.husimi.husimi(psi, useSparse=True, sparseThreshold=0, **kw)
-    Hd, _ =qphy.husimi.husimi(psi, useSparse=False, **kw)
-    Hr, _ =qphy.husimi.husimi(np.outer(psi, psi.conj()), useSparse=False, **kw)
-    assert np.allclose(Hs, Hd, atol=1e-5) and np.allclose(Hd, Hr, atol=1e-5)
+    Hs, _ =qphy.husimi.husimi(psi, sparseThreshold=0, **kw)
+    Hr, _ =qphy.husimi.husimi(np.outer(psi, psi.conj()), **kw)
+    assert np.allclose(Hs, Hr, atol=1e-5)
 
 
 def test_floquet_unitary_and_evolution():
