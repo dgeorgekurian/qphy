@@ -12,7 +12,7 @@ import scipy.sparse
 from .state import coherent
 from .translate import qtranslate, ptranslate
 
-__all__ = ["husimi"]
+__all__ = ["husimi", "kernel"]
 
 
 
@@ -215,4 +215,4 @@ def husimi(psi, ker=None, alpha=0, beta=0, qBasis=True, sample=1, q_idx=None, p_
         return (Hpq.real ** 2 + Hpq.imag ** 2).reshape(Ns_p, Ns_q)
     else:
         Hpq = ker.conjugate() @ psi
-        return np.asarray(ker.multiply(Hpq).sum(axis=1)).real.reshape(Ns_p, Ns_q)
+        return np.asarray(ker.multiply(Hpq).sum(axis=1)).reshape(Ns_p, Ns_q)

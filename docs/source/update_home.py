@@ -1,10 +1,27 @@
 from pathlib import Path
+import re
 
 home_file = Path("docs/wiki/Home.md")
 index_file = Path("docs/build/markdown/index.md")
+markdown_dir = Path("docs/build/markdown")
 
 start_marker = "<!-- AUTO-GENERATED: START -->"
 end_marker = "<!-- AUTO-GENERATED: END -->"
+
+def convert_wiki_links(text):
+    """Convert GitHub Wiki URLs into relative Wiki page links."""
+    text, count = re.subn(
+        r'https?://github\.com/dgeorgekurian/qphy/wiki/+([^/?#)\s]+)\.md',
+        r'\1',
+        text
+    )
+    print(f"Converted {count} Wiki links.")
+    return text
+
+# Convert links in every generated Markdown page.
+for file in markdown_dir.glob("*.md"):
+    content = file.read_text(encoding="utf-8")
+    file.write_text(convert_wiki_links(content), encoding="utf-8")
 
 home = home_file.read_text(encoding="utf-8")
 index = index_file.read_text(encoding="utf-8").strip()
