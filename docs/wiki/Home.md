@@ -9,12 +9,15 @@ Numerical tools for simulating **quantum dynamics** on a finite dimensional **to
 - multiple entropy computation
 - kicked map evolution
 
-## Installation
-```bash
-pip install qphy
-```
+## Getting Started
+- [Installation](Installation)
+- [Examples](Examples)
 
-## Documentation
+## Physics Involved
+- [Finite Quantum Mechanics](<Finite Quantum Mechanics>)
+- [Floquet Maps](<Floquet Maps>)
+
+## Software Documentation
 <!-- AUTO-GENERATED: START -->
 
 * [Floquet](floquet)
@@ -26,10 +29,6 @@ pip install qphy
 
 <!-- AUTO-GENERATED: END -->
 
-## Requirements
-- Python >= 3.10
-- NumPy
-- SciPy
-
-## License
-MIT
+## Development
+- [Planned Updates](<Planned Updates>)
+- [Acknowledgement](Acknowledgement)

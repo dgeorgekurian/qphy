@@ -177,7 +177,6 @@ def husimi(psi, ker=None, alpha=0, beta=0, qBasis=True, sample=1, q_idx=None, p_
     """
 
     # determine input type for psi
-    psi = np.asarray(psi, dtype=complex)
     if psi.ndim == 1:
         N = psi.shape[0]
         inputType = 'state'
