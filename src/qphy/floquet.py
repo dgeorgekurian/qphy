@@ -23,10 +23,10 @@ def kickedmap_optr(N, V, f, K=1, T=1, alpha=0, beta=0, Q=1, P=1, qBasis=True, ki
         Hilbert-space dimension.
 
     V : callable
-        Position-dependent potential function V(q, K).
+        Position-dependent potential function ``V(q, K)``
 
     f : callable
-        Momentum-dependent kinetic energy function f(p).
+        Momentum-dependent kinetic energy function ``f(p)``
 
     K : float, optional
         Kick strength.
@@ -37,7 +37,7 @@ def kickedmap_optr(N, V, f, K=1, T=1, alpha=0, beta=0, Q=1, P=1, qBasis=True, ki
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position
         and momentum representations, respectively.
-        0 ≤ alpha, beta < 1
+        ``0 ≤ alpha, beta < 1``
 
     Q, P : float, optional
         Maximum position and momentum coordinates on torus. Minimum
@@ -53,7 +53,7 @@ def kickedmap_optr(N, V, f, K=1, T=1, alpha=0, beta=0, Q=1, P=1, qBasis=True, ki
 
     Returns
     -------
-    ndarray of shape (N, N)
+    ndarray of shape ``(N, N)``
         Floquet operator in the selected basis.
 
     Notes
@@ -89,14 +89,14 @@ def kickedmap_evolve(psi0, Uq, Up, dt=1, alpha=0, beta=0, phase=None, kickAfterF
 
     Parameters
     ----------
-    psi0 : ndarray of shape (N,) or (N, N)
+    psi0 : ndarray of shape ``(N,)`` or ``(N, N)``
         Initial quantum state in the position basis. A two-dimensional
         array represents a bipartite state.
 
-    Uq : ndarray of shape (N, N)
+    Uq : ndarray of shape ``(N, N)``
         Diagonal elements of kick evolution operator in position basis
 
-    Up : ndarray of shape (N, N)
+    Up : ndarray of shape ``(N, N)``
         Diagonal elements of free evolution operator in momentum basis
 
     dt : int, optional
@@ -106,13 +106,13 @@ def kickedmap_evolve(psi0, Uq, Up, dt=1, alpha=0, beta=0, phase=None, kickAfterF
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position
         and momentum representations, respectively.
-        0 ≤ alpha, beta < 1
+        ``0 ≤ alpha, beta < 1``
 
     phase : sequence of ndarray or None, optional
         Precomputed transformation phases used for changing between
         position and momentum representations. The expected order is
-        [q2p_pre, q2p_post, p2q_pre, p2q_post]. Use functions,
-        q2p_phase and p2q_phase to compute these.
+        ``[q2p_pre, q2p_post, p2q_pre, p2q_post]``. Use functions,
+        ``q2p_phase`` and ``p2q_phase`` to compute these.
 
     kickAfterFree : bool, optional
         Determines the order of free evolution and kick application.
@@ -120,7 +120,7 @@ def kickedmap_evolve(psi0, Uq, Up, dt=1, alpha=0, beta=0, phase=None, kickAfterF
     Returns
     -------
     ndarray
-        Evolved quantum state. The output has the same shape as psi0.
+        Evolved quantum state. The output has the same shape as ``psi0``
 
     Notes
     -----

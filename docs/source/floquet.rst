@@ -1,4 +1,4 @@
-floquet
+Floquet
 =======
 
 .. automodule:: qphy.floquet

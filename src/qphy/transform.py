@@ -47,7 +47,7 @@ def q2p_phase(N, alpha=0, beta=0, optr=False):
 
     alpha, beta : float or sequence of float, optional
         Quasiperiodic boundary phases associated with the position and momentum
-        representations, respectively (0 ≤ alpha, beta < 1). For 2D systems,
+        representations, respectively (``0 ≤ alpha, beta < 1``). For 2D systems,
         pass a length-2 sequence or a scalar (which broadcasts to both axes).
 
     optr : bool, optional
@@ -112,7 +112,7 @@ def p2q_phase(N, alpha=0, beta=0, optr=False):
 
     alpha, beta : float or sequence of float, optional
         Quasiperiodic boundary phases associated with the position and momentum
-        representations, respectively (0 ≤ alpha, beta < 1). For 2D systems,
+        representations, respectively (``0 ≤ alpha, beta < 1``). For 2D systems,
         pass a length-2 sequence or a scalar (which broadcasts to both axes).
 
     optr : bool, optional
@@ -146,21 +146,21 @@ def q2p(x, alpha=0, beta=0, optr=False, pre=None, post=None):
     ----------
     x : ndarray
         Input state or operator in 1D or 2D system.
-        ``optr=False``: state of shape (N,) or (N1,N2).
-        ``optr=True`` : operator of shape (N,N) or (N1,N2,N1,N2).
+        ``optr=False``: state of shape ``(N,)`` or ``(N1,N2)``
+        ``optr=True`` : operator of shape ``(N,N)`` or ``(N1,N2,N1,N2)``.
 
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position and momentum
-        representations, respectively (0 ≤ alpha, beta < 1). For 2D systems,
+        representations, respectively (``0 ≤ alpha, beta < 1``). For 2D systems,
         pass a length-2 sequence or a scalar (which broadcasts to both axes).
 
     optr : bool, optional
-        If True, interpret x as an operator and transform both
+        If True, interpret ``x`` as an operator and transform both
         its row and column indices.
 
     pre, post : ndarray, optional
         Precomputed phase factors applied before and after the
-        Fourier transformation, respectively. Use q2p_phase() to compute it.
+        Fourier transformation, respectively. Use ``q2p_phase()`` to compute it.
 
     Returns
     -------
@@ -168,12 +168,12 @@ def q2p(x, alpha=0, beta=0, optr=False, pre=None, post=None):
         Transformed state or operator.
 
         Supported state shapes:
-        - (N,) for a single state.
-        - (N1, N2) for a bipartite state.
+        - ``(N,)`` for a single state.
+        - ``(N1, N2)`` for a bipartite state.
 
         Supported operator shapes:
-        - (N, N) for a single-system operator.
-        - (N1, N2, N1, N2) for a bipartite operator.
+        - ``(N, N)`` for a single-system operator.
+        - ``(N1, N2, N1, N2)`` for a bipartite operator.
 
     Notes
     -----
@@ -182,9 +182,9 @@ def q2p(x, alpha=0, beta=0, optr=False, pre=None, post=None):
 
     For an operator, the transformation is
 
-        x_p = U x_q U†,
+        ``x_p = U x_q U†``
 
-    where U is the position-to-momentum transformation matrix.
+    where ``U`` is the position-to-momentum transformation matrix.
 
     Examples
     --------
@@ -229,12 +229,12 @@ def p2q(x, alpha=0, beta=0, optr=False, pre=None, post=None):
     ----------
     x : ndarray
         Input state or operator in 1D or 2D system.
-        ``optr=False``: state of shape (N,) or (N1,N2).
-        ``optr=True`` : operator of shape (N,N) or (N1,N2,N1,N2).
+        ``optr=False``: state of shape ``(N,)`` or ``(N1,N2)``
+        ``optr=True`` : operator of shape ``(N,N)`` or ``(N1,N2,N1,N2)``
 
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position and momentum
-        representations, respectively (0 ≤ alpha, beta < 1). For 2D systems,
+        representations, respectively (``0 ≤ alpha, beta < 1``). For 2D systems,
         pass a length-2 sequence or a scalar (which broadcasts to both axes).
 
     optr : bool, optional
@@ -243,7 +243,7 @@ def p2q(x, alpha=0, beta=0, optr=False, pre=None, post=None):
 
     pre, post : ndarray, optional
         Precomputed phase factors applied before and after the
-        inverse Fourier transformation, respectively. Use p2q_phase() to compute it.
+        inverse Fourier transformation, respectively. Use ``p2q_phase()`` to compute it.
 
     Returns
     -------
@@ -251,22 +251,22 @@ def p2q(x, alpha=0, beta=0, optr=False, pre=None, post=None):
         Transformed state or operator.
 
         Supported state shapes:
-        - (N,) for a single state.
-        - (N1, N2) for a bipartite state.
+        - ``(N,)`` for a single state.
+        - ``(N1, N2)`` for a bipartite state.
 
         Supported operator shapes:
-        - (N, N) for a single-system operator.
-        - (N1, N2, N1, N2) for a bipartite operator.
+        - ``(N, N)`` for a single-system operator.
+        - ``(N1, N2, N1, N2)`` for a bipartite operator.
 
     Notes
     -----
     For an operator, the transformation is
 
-        x_q = U† x_p U,
+        ``x_q = U† x_p U``
 
-    where U is the position-to-momentum transformation matrix.
+    where ``U`` is the position-to-momentum transformation matrix.
 
-    This function implements the inverse of q2p.
+    This function implements the inverse of ``q2p``
 
     Examples
     --------

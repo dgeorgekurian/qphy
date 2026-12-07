@@ -24,7 +24,7 @@ def coherent(N, alpha=0, beta=0, qBasis=True, dn=0, dm=0, dtype=np.complex128, g
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position
         and momentum representations, respectively.
-        0 ≤ alpha, beta < 1
+        ``0 ≤ alpha, beta < 1``
 
     qBasis : bool, optional
         If True, return the state in the position basis.
@@ -43,13 +43,13 @@ def coherent(N, alpha=0, beta=0, qBasis=True, dn=0, dm=0, dtype=np.complex128, g
 
     Returns
     -------
-    ndarray of shape (N,)
+    ndarray of shape ``(N,)``
         Normalized coherent state.
 
     Notes
     -----
     - The coherent state is obtained from the ground state of a discrete Harper Hamiltonian.
-    - For cylinder geometry (geo=1), the state is represented in the momentum basis and alpha is set to zero.
+    - For cylinder geometry (``geo=1``), the state is represented in the momentum basis and alpha is set to zero.
     - The parameters dn and dm specify indices at which the coherent state has to be centred.
 
     Examples
@@ -109,15 +109,15 @@ def haar(N, rng=None, seed=None):
 
     rng : numpy.random.Generator, optional
         Random number generator. If supplied, this takes precedence
-        over seed.
+        over ``seed``
 
     seed : int or None, optional
         Seed used to initialize the random number generator.
-        If neither rng nor seed is supplied, the default seed is 42.
+        If neither ``rng`` nor ``seed`` is supplied, the default seed is 42.
 
     Returns
     -------
-    ndarray of shape (N,)
+    ndarray of shape ``(N,)``
         Normalized complex state vector sampled from the Haar measure.
 
     Notes

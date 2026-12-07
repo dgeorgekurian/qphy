@@ -17,7 +17,7 @@ pip install qphy
 ## Documentation
 <!-- AUTO-GENERATED: START -->
 
-* [floquet](floquet)
+* [Floquet](floquet)
 * [husimi](husimi)
 * [entropy](entropy)
 * [state](state)

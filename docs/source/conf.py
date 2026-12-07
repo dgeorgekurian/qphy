@@ -20,3 +20,7 @@ markdown_anchor_signatures = True
 markdown_http_base = "https://github.com/dgeorgekurian/qphy/wiki/"
 
 exclude_patterns = ["_build", "build"]
+
+# Table of contents
+toc_object_entries = True
+toc_object_entries_show_parents = "hide"

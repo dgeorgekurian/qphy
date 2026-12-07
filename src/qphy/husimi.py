@@ -25,8 +25,8 @@ def kernel(N, ker=None, alpha=0, beta=0, qBasis=True, sample=1, q_idx=None, p_id
     N : int
         Hilbert space dimension
 
-    ker : ndarray of shape (N,), optional
-        Fiducial (coherent) state centred at q=0, p=0
+    ker : ndarray of shape ``(N,)``, optional
+        Fiducial (coherent) state centred at ``q=0, p=0``
 
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position
@@ -48,13 +48,13 @@ def kernel(N, ker=None, alpha=0, beta=0, qBasis=True, sample=1, q_idx=None, p_id
 
     Returns
     -------
-    kerGrid : scipy.sparse matrix of shape (Ns_p * Ns_q, N)
+    kerGrid : scipy.sparse matrix of shape ``(Ns_p * Ns_q, N)``
         matrix of coherent states centred at each (sampled) phase-space point
 
     Notes
     -----
-    This function is purely designed to pre-compute kernel for use in husimi()
-    function, thus speeding up execution that involves multiple husimi() calls.
+    This function is purely designed to pre-compute kernel for use in ``husimi.husimi``
+    function, thus speeding up execution that involves multiple ``husimi.husimi`` calls.
 
     Examples
     --------
@@ -116,7 +116,7 @@ def husimi(psi, ker=None, alpha=0, beta=0, qBasis=True, sample=1, q_idx=None, p_
 
     Parameters
     ----------
-    psi : ndarray of shape (N,) or (N, N)
+    psi : ndarray of shape ``(N,)`` or ``(N, N)``
         Quantum state vector or density matrix.
 
     ker : ndarray or scipy.sparse matrix, optional
@@ -124,8 +124,8 @@ def husimi(psi, ker=None, alpha=0, beta=0, qBasis=True, sample=1, q_idx=None, p_
         fiducial states used as kernels for the Husimi distribution.
         Supported representations include:
 
-        - ndarray of shape (N,): a single fiducial state.
-        - Sparse matrix of shape (Ns_p * Ns_q, N): sparse translated fiducial states.
+        - ndarray of shape ``(N,)``: a single fiducial state.
+        - Sparse matrix of shape ``(Ns_p * Ns_q, N)``: sparse translated fiducial states.
 
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position
@@ -147,7 +147,7 @@ def husimi(psi, ker=None, alpha=0, beta=0, qBasis=True, sample=1, q_idx=None, p_
 
     Returns
     -------
-    Hpq : ndarray of shape (Ns_p, Ns_q)
+    Hpq : ndarray of shape ``(Ns_p, Ns_q)``
         Husimi distribution, with momentum indices along rows and
         position indices along columns
 

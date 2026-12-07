@@ -19,7 +19,7 @@ def neumann(rho, base=None):
 
     Parameters
     ----------
-    rho : ndarray of shape (N, N)
+    rho : ndarray of shape ``(N, N)``
         Density matrix of the quantum system.
 
     base : float or None, optional
@@ -29,7 +29,7 @@ def neumann(rho, base=None):
     Returns
     -------
     float
-        Von Neumann entropy, S(ρ) = −Tr(ρ log ρ), evaluated using
+        Von Neumann entropy, ``S(ρ) = −Tr(ρ log ρ)``, evaluated using
         the eigenvalues of the density matrix.
 
     Notes
@@ -73,7 +73,7 @@ def shannon(x, base=None):
     Returns
     -------
     float
-        Shannon entropy, H(x) = −Σᵢ xᵢ log(xᵢ).
+        Shannon entropy, ``H(x) = −Σᵢ xᵢ log(xᵢ)``
 
     Notes
     -----

@@ -27,16 +27,16 @@ jobs:
           python-version: "3.13"
 
       - name: Install qphy and documentation dependencies
-        run: |
-          python -m pip install -e ".[docs]"
+        run: python -m pip install -e ".[docs]"
+
+      - name: Clean previous generated documentation
+        run: rm -rf docs/build/markdown
 
       - name: Generate Markdown documentation
-        run: |
-          sphinx-build -b markdown docs/source docs/build/markdown
+        run: sphinx-build -b markdown docs/source docs/build/markdown
 
       - name: Update Home index
-        run: |
-          python docs/source/update_home.py
+        run: python docs/source/update_home.py
           
       - name: Prepare Wiki files
         run: |
