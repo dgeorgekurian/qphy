@@ -1,4 +1,3 @@
-# Planned Changes
 ## New Features
 - [ ] Add more entropy functions eg: Renyi-2, Linear entropy
 - [ ] Support for n-partite systems

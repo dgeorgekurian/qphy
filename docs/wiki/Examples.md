@@ -1,5 +1,3 @@
-## Examples
-
 ```python
 import numpy as np
 import qphy
