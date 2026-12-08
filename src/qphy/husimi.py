@@ -37,7 +37,7 @@ def kernel(N, ker=None, alpha=0, beta=0, qBasis=True, sample=1, q_idx=None, p_id
         If True, interpret the input state in the position basis.
         Otherwise, interpret it in the momentum basis.
 
-    sample : int, optional
+    sample : int or list of two int, optional
         Sampling stride for the phase-space grid. A value of 1 uses
         the full grid.
 
@@ -74,8 +74,17 @@ def kernel(N, ker=None, alpha=0, beta=0, qBasis=True, sample=1, q_idx=None, p_id
     ...     q_idx=np.arange(0, N, 5), p_idx=np.arange(0, N, 3))
     """
 
-    q_idx = np.arange(0, N, sample) if q_idx is None else np.asarray(q_idx, dtype=int).ravel()
-    p_idx = np.arange(0, N, sample) if p_idx is None else np.asarray(p_idx, dtype=int).ravel()
+    if isinstance(sample, (int, float)):
+        sample_q = int(sample)
+        sample_p = sample_q
+    elif isinstance(sample, (list, tuple)) and len(sample)==2:
+        sample_q = int(sample[0])   # BUG: int() fails if sample[0] is a list/tuple/array
+        sample_p = int(sample[1])   # BUG: int() fails if sample[0] is a list/tuple/array
+    else:
+        raise ValueError("sample must either be an integer or a list of two integers")
+
+    q_idx = np.arange(0, N, sample_q) if q_idx is None else np.asarray(q_idx, dtype=int).ravel()
+    p_idx = np.arange(0, N, sample_p) if p_idx is None else np.asarray(p_idx, dtype=int).ravel()
     Ns_q = len(q_idx)
     Ns_p = len(p_idx)
     dtype = np.complex64
@@ -136,7 +145,7 @@ def husimi(psi, ker=None, alpha=0, beta=0, qBasis=True, sample=1, q_idx=None, p_
         If True, interpret the input state in the position basis.
         Otherwise, interpret it in the momentum basis.
 
-    sample : int, optional
+    sample : int or list of two int, optional
         Sampling stride for the phase-space grid. A value of 1 uses
         the full grid.
 
@@ -186,9 +195,18 @@ def husimi(psi, ker=None, alpha=0, beta=0, qBasis=True, sample=1, q_idx=None, p_
     else:
         raise ValueError("psi must have shape (N,) for state vectors or (N,N) for density matrices.")
 
-    sample = int(sample)
-    q_idx = np.arange(0, N, sample) if q_idx is None else np.asarray(q_idx, dtype=int).ravel()
-    p_idx = np.arange(0, N, sample) if p_idx is None else np.asarray(p_idx, dtype=int).ravel()
+    
+    if isinstance(sample, (int, float)):
+        sample_q = int(sample)
+        sample_p = sample_q
+    elif isinstance(sample, (list, tuple)) and len(sample)==2:
+        sample_q = int(sample[0])   # BUG: int() fails if sample[0] is a list/tuple/array
+        sample_p = int(sample[1])   # BUG: int() fails if sample[0] is a list/tuple/array
+    else:
+        raise ValueError("sample must either be an integer or a list of two integers")
+    
+    q_idx = np.arange(0, N, sample_q) if q_idx is None else np.asarray(q_idx, dtype=int).ravel()
+    p_idx = np.arange(0, N, sample_p) if p_idx is None else np.asarray(p_idx, dtype=int).ravel()
     Ns_q = len(q_idx)
     Ns_p = len(p_idx)
     dtype = np.complex64
@@ -197,16 +215,16 @@ def husimi(psi, ker=None, alpha=0, beta=0, qBasis=True, sample=1, q_idx=None, p_
     findKernel = True
     ker0 = None
     if ker is not None:
-        if isinstance(ker, np.ndarray) and ker.shape == (N,):
+        if isinstance(ker, np.ndarray) and ker.shape == (N,):   # BUG: .shape fails if ker is not an numpy or scipy array
             ker0 = np.asarray(ker, dtype=dtype)
-        elif scipy.sparse.issparse(ker) and ker.shape == (Ns_p * Ns_q, N):
+        elif scipy.sparse.issparse(ker) and ker.shape == (Ns_p * Ns_q, N):  # BUG: .shape fails if ker is not an numpy or scipy array
             findKernel = False
         else:
             warnings.warn('Input ker has an incompatible shape or datatype. Recomputing fiducial states.')
 
     # generate translated fiducial states (q shift first, then p shift)
     if findKernel:
-        ker = kernel(N=N, ker=ker0, alpha=alpha, beta=beta, qBasis=qBasis, sample=sample, q_idx=q_idx, p_idx=p_idx)
+        ker = kernel(N=N, ker=ker0, alpha=alpha, beta=beta, qBasis=qBasis, sample=[sample_q, sample_p], q_idx=q_idx, p_idx=p_idx)
 
     # compute Husimi function
     if inputType == 'state':
