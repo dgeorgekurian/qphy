@@ -76,10 +76,11 @@ def kickedmap_optr(N, V, f, K=1, T=1, alpha=0, beta=0, Q=1, P=1, qBasis=True, ki
 
     # diag(a) @ M == a[:, None] * M   and   M @ diag(a) == M * a[None, :]  (avoids O(N^3) products)
     if qBasis:
-        Free = p2q(np.diag(Up), alpha, beta, optr=True)
+        Free = p2q(x=np.diag(Up), alpha=alpha, beta=beta, optr=True)
         return Uq[:, None] * Free if kickAfterFree else Free * Uq[None, :]
-    Kick = q2p(np.diag(Uq), alpha, beta, optr=True)
-    return Kick * Up[None, :] if kickAfterFree else Up[:, None] * Kick
+    else:
+        Kick = q2p(x=np.diag(Uq), alpha=alpha, beta=beta, optr=True)
+        return Kick * Up[None, :] if kickAfterFree else Up[:, None] * Kick
 
 
 
