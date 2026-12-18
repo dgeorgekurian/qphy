@@ -21,12 +21,21 @@ def _params(alpha, beta, dim):
 
 
 
-def _dims(x, optr, name):
+def _dims(x, optr, name, n_sys):
     """Return the list of subsystem dimensions of ``x`` and validate its shape."""
-    if not optr:
-        if x.ndim in (1, 2):
+    if not optr:                # x is a state vector
+        if n_sys == 1:          # single-partite state vector
+            if x.ndim == 1:     # only one state is provided
+                return x.shape
+            if x.ndim == 2:     # multiple states are provided as columns in a matrix
+                return x.shape[:1]
+            raise ValueError(f"{name}: x must have dimension 1 or 2 when n_sys=1 and optr=False, got {x.ndim}")
+        elif x.ndim == n_sys:   # multipartite state vector
             return x.shape
-        raise ValueError(f"{name}: x must have shape (N,) or (N1,N2) when optr=False, got {x.shape}")
+        raise ValueError(f"{name}: x must have same dimension as n_sys when optr=False, got {x.ndim}")
+    
+    if x.ndim != 2*n_sys:
+        raise ValueError(f"{name}: x must have dimension equal to  2*n_sys when optr=True, got {x.shape}")
     if x.ndim == 2 and x.shape[0] == x.shape[1]:
         return x.shape[:1]
     if x.ndim == 4 and x.shape[:2] == x.shape[2:]:
@@ -72,7 +81,7 @@ def q2p_phase(N, alpha=0, beta=0, optr=False):
     N = tuple(int(n) for n in np.atleast_1d(N))
     dim = len(N)
     if dim not in (1, 2):
-        raise ValueError("q2p_phase() only supports 1 or 2 dimensions at the moment")
+        raise ValueError("q2p_phase() & p2q_phase() only supports single/bi-partite systems at the moment")
     a, b = _params(alpha, beta, dim)
     tau = -2j * np.pi
 
@@ -138,16 +147,18 @@ def p2q_phase(N, alpha=0, beta=0, optr=False):
     return np.conj(pre), np.conj(post)
 
 
-def q2p(x, alpha=0, beta=0, optr=False, pre=None, post=None):
+def q2p(x, alpha=0, beta=0, optr=False, pre=None, post=None, n_sys=1):
     """
     Transform a quantum state or operator from position to momentum representation.
 
     Parameters
     ----------
     x : ndarray
-        Input state or operator in 1D or 2D system.
-        ``optr=False``: state of shape ``(N,)`` or ``(N1,N2)``
-        ``optr=True`` : operator of shape ``(N,N)`` or ``(N1,N2,N1,N2)``.
+        Input state or operator in a single or multi-partite system.
+        ``n_sys=1, optr=False``: state of shape ``(N,)`` or ``(N,M)``
+        ``n_sys=1, optr=True`` : operator of shape ``(N,N)``
+        ``n_sys=2, optr=False``: state of shape ``(N1,N2)``
+        ``n_sys=2, optr=True`` : operator of shape ``(N1,N2,N1,N2)``
 
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position and momentum
@@ -162,6 +173,10 @@ def q2p(x, alpha=0, beta=0, optr=False, pre=None, post=None):
         Precomputed phase factors applied before and after the
         Fourier transformation, respectively. Use ``q2p_phase()`` to compute it.
 
+    n_sys : int, optional
+        Number of subsytems. That is n_sys should 2 for bi-partite systems,
+        n for n-partite systems.
+
     Returns
     -------
     ndarray
@@ -169,11 +184,11 @@ def q2p(x, alpha=0, beta=0, optr=False, pre=None, post=None):
 
         Supported state shapes:
         - ``(N,)`` for a single state.
-        - ``(N1, N2)`` for a bipartite state.
+        - ``(N1, N2)`` for a bi-partite state.
 
         Supported operator shapes:
         - ``(N, N)`` for a single-system operator.
-        - ``(N1, N2, N1, N2)`` for a bipartite operator.
+        - ``(N1, N2, N1, N2)`` for a bi-partite operator.
 
     Notes
     -----
@@ -192,9 +207,9 @@ def q2p(x, alpha=0, beta=0, optr=False, pre=None, post=None):
 
     >>> psi_p = q2p(psi_q, alpha=0.2, beta=0.1)
 
-    Basis transformation for a bipartite state:
+    Basis transformation for a bi-partite state:
 
-    >>> psi_p = q2p(psi_q, alpha=[0.2,0.3], beta=[0.1,0.5])
+    >>> psi_p = q2p(psi_q, alpha=[0.2,0.3], beta=[0.1,0.5], n_sys=2)
 
     Pre-compute phases and evolve psi0 (faster for algorithm which involves 
     multiple function calls):
@@ -204,16 +219,21 @@ def q2p(x, alpha=0, beta=0, optr=False, pre=None, post=None):
     """
 
     x = np.asarray(x)
-    N = _dims(x, optr, "q2p")
+    N = _dims(x, optr, "q2p", n_sys)
     if pre is None or post is None:
         pre0, post0 = q2p_phase(N, alpha, beta, optr)
         pre = pre0 if pre is None else pre
         post = post0 if post is None else post
 
     if not optr:
-        fft = np.fft.fft if x.ndim == 1 else np.fft.fft2
-        return fft(x * pre, norm="ortho") * post
-    if x.ndim == 2:
+        if n_sys == 1:
+            if x.ndim == 2:
+                pre = pre[:,None] if np.ndim(pre) == 1 else pre
+                post = post[:,None] if np.ndim(post) == 1 else post
+            return np.fft.fft(x * pre, norm="ortho", axis=0) * post
+        return np.fft.fft2(x * pre, norm="ortho") * post
+
+    if n_sys == 1:
         y = np.fft.fft(x * pre, norm="ortho", axis=0)        # FFT on each column
         return np.fft.ifft(y, norm="ortho", axis=1) * post   # inverse FFT on each row
     y = np.fft.fft2(x * pre, axes=(0, 1), norm="ortho")
@@ -221,16 +241,18 @@ def q2p(x, alpha=0, beta=0, optr=False, pre=None, post=None):
 
 
 
-def p2q(x, alpha=0, beta=0, optr=False, pre=None, post=None):
+def p2q(x, alpha=0, beta=0, optr=False, pre=None, post=None, n_sys=1):
     """
     Transform a quantum state or operator from momentum to position representation.
 
     Parameters
     ----------
     x : ndarray
-        Input state or operator in 1D or 2D system.
-        ``optr=False``: state of shape ``(N,)`` or ``(N1,N2)``
-        ``optr=True`` : operator of shape ``(N,N)`` or ``(N1,N2,N1,N2)``
+        Input state or operator in a single or multi-partite system.
+        ``n_sys=1, optr=False``: state of shape ``(N,)`` or ``(N,M)``
+        ``n_sys=1, optr=True`` : operator of shape ``(N,N)``
+        ``n_sys=2, optr=False``: state of shape ``(N1,N2)``
+        ``n_sys=2, optr=True`` : operator of shape ``(N1,N2,N1,N2)``
 
     alpha, beta : float, optional
         Quasiperiodic boundary phases associated with the position and momentum
@@ -245,6 +267,10 @@ def p2q(x, alpha=0, beta=0, optr=False, pre=None, post=None):
         Precomputed phase factors applied before and after the
         inverse Fourier transformation, respectively. Use ``p2q_phase()`` to compute it.
 
+    n_sys : int, optional
+        Number of subsytems. That is n_sys should 2 for bi-partite systems,
+        3 for tripartite systems and so on
+
     Returns
     -------
     ndarray
@@ -252,11 +278,11 @@ def p2q(x, alpha=0, beta=0, optr=False, pre=None, post=None):
 
         Supported state shapes:
         - ``(N,)`` for a single state.
-        - ``(N1, N2)`` for a bipartite state.
+        - ``(N1, N2)`` for a bi-partite state.
 
         Supported operator shapes:
         - ``(N, N)`` for a single-system operator.
-        - ``(N1, N2, N1, N2)`` for a bipartite operator.
+        - ``(N1, N2, N1, N2)`` for a bi-partite operator.
 
     Notes
     -----
@@ -274,9 +300,9 @@ def p2q(x, alpha=0, beta=0, optr=False, pre=None, post=None):
 
     >>> psi_q = p2q(psi_p, alpha=0.2, beta=0.1)
 
-    Basis transformation for a bipartite state:
+    Basis transformation for a bi-partite state:
 
-    >>> psi_q = p2q(psi_p, alpha=[0.2,0.3], beta=[0.1,0.5])
+    >>> psi_q = p2q(psi_p, alpha=[0.2,0.3], beta=[0.1,0.5], n_sys=2)
 
     Pre-compute phases and evolve psi0 (faster for algorithm which involves 
     multiple function calls):
@@ -286,15 +312,20 @@ def p2q(x, alpha=0, beta=0, optr=False, pre=None, post=None):
     """
 
     x = np.asarray(x)
-    N = _dims(x, optr, "p2q")
+    N = _dims(x, optr, "p2q", n_sys)
     if pre is None or post is None:
         pre0, post0 = p2q_phase(N, alpha, beta, optr)
         pre = pre0 if pre is None else pre
         post = post0 if post is None else post
 
     if not optr:
-        ifft = np.fft.ifft if x.ndim == 1 else np.fft.ifft2
-        return ifft(x * pre, norm="ortho") * post
+        if n_sys == 1:
+            if x.ndim == 2:
+                pre = pre[:,None] if np.ndim(pre) == 1 else pre
+                post = post[:,None] if np.ndim(post) == 1 else post
+            return np.fft.ifft(x * pre, norm="ortho", axis=0) * post
+        return np.fft.ifft2(x * pre, norm="ortho") * post
+
     if x.ndim == 2:
         y = np.fft.ifft(x * pre, norm="ortho", axis=0)
         return np.fft.fft(y, norm="ortho", axis=1) * post

@@ -76,10 +76,10 @@ def kickedmap_optr(N, V, f, K=1, T=1, alpha=0, beta=0, Q=1, P=1, qBasis=True, ki
 
     # diag(a) @ M == a[:, None] * M   and   M @ diag(a) == M * a[None, :]  (avoids O(N^3) products)
     if qBasis:
-        Free = p2q(x=np.diag(Up), alpha=alpha, beta=beta, optr=True)
+        Free = p2q(x=np.diag(Up), alpha=alpha, beta=beta, optr=True, n_sys=1)
         return Uq[:, None] * Free if kickAfterFree else Free * Uq[None, :]
     else:
-        Kick = q2p(x=np.diag(Uq), alpha=alpha, beta=beta, optr=True)
+        Kick = q2p(x=np.diag(Uq), alpha=alpha, beta=beta, optr=True, n_sys=1)
         return Kick * Up[None, :] if kickAfterFree else Up[:, None] * Kick
 
 
@@ -94,11 +94,13 @@ def kickedmap_evolve(psi0, Uq, Up, dt=1, alpha=0, beta=0, phase=None, kickAfterF
         Initial quantum state in the position basis. A two-dimensional
         array represents a bipartite state.
 
-    Uq : ndarray of shape ``(N, N)``
-        Diagonal elements of kick evolution operator in position basis
+    Uq : ndarray of shape ``(N,)`` or ``(N, N)``
+        Diagonal elements of kick evolution operator in position basis.
+         A two-dimensional array represents a bipartite state.
 
-    Up : ndarray of shape ``(N, N)``
-        Diagonal elements of free evolution operator in momentum basis
+    Up : ndarray of shape ``(N,)`` or ``(N, N)```
+        Diagonal elements of free evolution operator in momentum basis.
+        A two-dimensional array represents a bipartite state.
 
     dt : int, optional
         Number of evolution steps. Positive values correspond to
@@ -149,6 +151,7 @@ def kickedmap_evolve(psi0, Uq, Up, dt=1, alpha=0, beta=0, phase=None, kickAfterF
 
     dt = int(dt)
     psi = np.asarray(psi0)
+    n_sys = psi.ndim
 
     if phase is None:
         phase = [None] * 4
@@ -156,10 +159,10 @@ def kickedmap_evolve(psi0, Uq, Up, dt=1, alpha=0, beta=0, phase=None, kickAfterF
         phase[2], phase[3] = p2q_phase(Uq.shape, alpha=alpha, beta=beta)
 
     def to_p(s):
-        return q2p(s, pre=phase[0], post=phase[1])
+        return q2p(s, pre=phase[0], post=phase[1], n_sys=n_sys)
 
     def to_q(s):
-        return p2q(s, pre=phase[2], post=phase[3])
+        return p2q(s, pre=phase[2], post=phase[3], n_sys=n_sys)
 
     for _ in range(abs(dt)):
         if dt > 0:        
