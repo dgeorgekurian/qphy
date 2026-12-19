@@ -1,5 +1,5 @@
 ## New Features
-- [ ] Add more entropy functions eg: Renyi-2, Linear entropy
+- [x] Add more entropy functions eg: Renyi-2, Linear entropy
 - [ ] Support for n-partite systems
 - [ ] Add functions to generate q, p eigenstates
 - [ ] Plotting functionality? (would require matplotlib as optional library)
