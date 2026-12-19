@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 import qphy
+import scipy
 
 rng = np.random.default_rng(0)
 cplx = lambda *s: rng.standard_normal(s) + 1j * rng.standard_normal(s)
@@ -191,21 +192,63 @@ def test_floquet_2d_bipartite_evolution():
 
 
 # ==============================================================================
-# 5. ENTROPY & STATE MODULES (neumann, shannon, coherent, haar)
+# 5. ENTROPY & STATE MODULES (neumann, shannon, renyi, linear, coherent, haar)
 # ==============================================================================
 
 def test_entropies_and_states():
     N = 8
-    # Base e and base 2 entropies
-    assert np.isclose(qphy.entropy.neumann(np.eye(N) / N), np.log(N))
-    assert np.isclose(qphy.entropy.neumann(np.eye(N) / N, base=2), np.log2(N))
-    assert np.isclose(qphy.entropy.shannon(np.full(N, 1 / N)), np.log(N))
-    assert np.isclose(qphy.entropy.shannon(np.full(N, 1 / N), base=2), np.log2(N))
+    p_unif = np.full(N, 1 / N)
+    rho_unif = np.eye(N) / N
 
-    # Pure state has zero von Neumann entropy
+    # Base e and base 2 entropies (neumann, shannon)
+    assert np.isclose(qphy.entropy.neumann(rho_unif), np.log(N))
+    assert np.isclose(qphy.entropy.neumann(rho_unif, base=2), np.log2(N))
+    assert np.isclose(qphy.entropy.shannon(p_unif), np.log(N))
+    assert np.isclose(qphy.entropy.shannon(p_unif, base=2), np.log2(N))
+
+    # Pure state has zero entropy across all measures
     psi_haar = qphy.state.haar(N, rng=rng)
+    rho_pure = np.outer(psi_haar, psi_haar.conj())
     assert np.isclose(np.linalg.norm(psi_haar), 1.0)
-    assert np.isclose(qphy.entropy.neumann(np.outer(psi_haar, psi_haar.conj())), 0.0)
+    assert np.isclose(qphy.entropy.neumann(rho_pure), 0.0)
+    assert np.isclose(qphy.entropy.renyi(rho_pure), 0.0)
+    assert np.isclose(qphy.entropy.linear(rho_pure), 0.0)
+
+    # Renyi entropy: maximally mixed state equals log(N) for all orders & bases
+    for order in (0, 0.5, 1.0, 2, 3.5):
+        assert np.isclose(qphy.entropy.renyi(p_unif, order=order), np.log(N))
+        assert np.isclose(qphy.entropy.renyi(p_unif, order=order, base=2), np.log2(N))
+        assert np.isclose(qphy.entropy.renyi(rho_unif, order=order), np.log(N))
+        assert np.isclose(qphy.entropy.renyi(rho_unif, order=order, base=2), np.log2(N))
+
+    # Renyi entropy: non-uniform distribution, rank deficiency (order=0), and order=1 limit
+    p_nonunif = np.array([0.5, 0.25, 0.25, 0.0])
+    U = scipy.linalg.qr(cplx(4, 4))[0]
+    rho_nonunif = U @ np.diag(p_nonunif) @ U.conj().T
+
+    assert np.isclose(qphy.entropy.renyi(p_nonunif, order=0, base=2), np.log2(3))
+    assert np.isclose(qphy.entropy.renyi(rho_nonunif, order=0, base=2), np.log2(3))
+    assert np.isclose(qphy.entropy.renyi(p_nonunif, order=1, base=2), 1.5)
+    assert np.isclose(qphy.entropy.renyi(rho_nonunif, order=1, base=2), 1.5)
+    assert np.isclose(qphy.entropy.renyi(p_nonunif, order=2, base=2), -np.log2(0.375))
+    assert np.isclose(qphy.entropy.renyi(rho_nonunif, order=2, base=2), -np.log2(0.375))
+    assert np.isclose(qphy.entropy.renyi(p_nonunif, order=3), qphy.entropy.renyi(rho_nonunif, order=3))
+
+    # Linear entropy: maximally mixed (1 - 1/N) and non-uniform states
+    assert np.isclose(qphy.entropy.linear(p_unif), 1.0 - 1.0 / N)
+    assert np.isclose(qphy.entropy.linear(rho_unif), 1.0 - 1.0 / N)
+    assert np.isclose(qphy.entropy.linear(p_nonunif), 0.625)
+    assert np.isclose(qphy.entropy.linear(rho_nonunif), 0.625)
+
+    # Shape & parameter validation for renyi and linear
+    with pytest.raises(ValueError):
+        qphy.entropy.renyi(np.zeros((2, 3)))
+    with pytest.raises(ValueError):
+        qphy.entropy.renyi(np.zeros((2, 2, 2)))
+    with pytest.raises(ValueError):
+        qphy.entropy.linear(np.zeros((2, 3)))
+    with pytest.raises(ValueError):
+        qphy.entropy.linear(np.zeros((2, 2, 2)))
 
     # Coherent states (torus & cylinder)
     psi_torus = qphy.state.coherent(N, alpha=0.1, beta=0.2, dn=2, dm=3, geo=0)
