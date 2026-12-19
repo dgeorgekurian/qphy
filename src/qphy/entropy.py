@@ -9,7 +9,7 @@ Normalization of input probability / density is assumed, but not enforced.
 import numpy as np
 import scipy.linalg
 
-__all__ = ["neumann", "shannon"]
+__all__ = ["neumann", "shannon", "renyi", "linear"]
 
 
 
@@ -138,3 +138,41 @@ def renyi(x, order=2, base=None):
         return renyi(x=eigval, order=order, base=base)
         
     raise ValueError(f"qphy.entropy.renyi : input x has to be an ndarray of shape (N,) or (N,N), got : {x.shape}")
+
+
+
+def linear(x):
+    """
+    Compute the linear entropy of a probability distribution.
+
+    Parameters
+    ----------
+    x : ndarray
+        shape ``(N,)`` - Probability distribution (all positive and normalized)
+        shape ``(N,N)`` - Positive, Hermitian (density) matrix
+
+    Returns
+    -------
+    float
+        Linear entropy, ``Hₗ(p) = 1 − ∑ᵢ pᵢ²``
+
+    Notes
+    -----
+    - The input is assumed to contain non-negative, normalized probabilities. Normalization is not performed internally.
+
+    Examples
+    --------
+    >>> x = np.array([0.5, 0.5])
+    >>> qphy.entropy.linear(x)
+    >>> qphy.entropy.linear(x=rho)
+    """
+
+    x = np.asarray(x)
+    if x.ndim == 1:                                 # x is a probability distribution
+        return 1 - np.sum(x**2)
+
+    if x.ndim == 2 and x.shape[0] == x.shape[1]:     # x is a density matrix
+        x = (x + x.conj().T) / 2
+        return 1 - np.vdot(x, x).real
+        
+    raise ValueError(f"qphy.entropy.linear : input x has to be an ndarray of shape (N,) or (N,N), got : {x.shape}")
